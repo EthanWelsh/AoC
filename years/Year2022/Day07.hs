@@ -4,7 +4,7 @@
 module Year2022.Day07 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Data.List (filter, map, sum, concatMap, sort, drop)
+import Data.List (sort)
 import Data.Void (Void)
 import Control.Monad (void)
 import Text.Megaparsec

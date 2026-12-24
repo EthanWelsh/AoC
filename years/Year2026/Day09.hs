@@ -179,8 +179,8 @@ resolveUnknowns m = fromMaybe (error "no solution found") (resolveUnknownsHelper
     totalPipes = length (findPoints m (/= Hash))
     settled = converge (resolveForcedIslands totalPipes) m
     resolveUnknownsHelper :: Int -> Maze Tile -> [Set Point] -> Maybe (Maze Tile)
-    resolveUnknownsHelper _ m [] = if isFinished m then Just m else Nothing
-    resolveUnknownsHelper totalPipes m (x : xs) = listToMaybe $ mapMaybe (\mm -> resolveUnknownsHelper totalPipes mm xs) (validIslandMazes totalPipes m x)
+    resolveUnknownsHelper _ grid [] = if isFinished grid then Just grid else Nothing
+    resolveUnknownsHelper total grid (x : xs) = listToMaybe $ mapMaybe (\mm -> resolveUnknownsHelper total mm xs) (validIslandMazes total grid x)
 
 -- |
 -- >>> part2 parsedExample

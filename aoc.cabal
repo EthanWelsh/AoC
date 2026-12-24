@@ -69,6 +69,7 @@ executable aoc
                      , Year2023.Day19
                      , Year2023.Day20
                      , Year2023.Day21
+                     , Year2023.Day22
                      , Year2023.Day23
                      , Year2023.Day24
                      , Year2023.Day25

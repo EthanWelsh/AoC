@@ -7,8 +7,6 @@ import Parsers (Parser)
 import Text.Megaparsec (parse, errorBundlePretty, sepBy, try, (<|>))
 import Text.Megaparsec.Char (char, string)
 import qualified Text.Megaparsec.Char.Lexer as L
-import Data.HashSet (HashSet)
-import qualified Data.HashSet as HashSet
 import Data.Set (Set)
 import qualified Data.Set as Set
 

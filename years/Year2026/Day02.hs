@@ -39,7 +39,7 @@ getMap :: String -> Map.Map Char Int
 getMap input = Map.fromListWith (+) [(c, 1) | c <- input]
 
 updateMap :: Map.Map Char Int -> Char -> Map.Map Char Int
-updateMap m c = Map.updateWithKey (\k v -> if v == 1 then Nothing else Just (v - 1)) c m
+updateMap m c = Map.updateWithKey (\_ v -> if v == 1 then Nothing else Just (v - 1)) c m
 
 step2 :: Map.Map Char Int -> Char -> Int
 step2 m c

@@ -10,7 +10,6 @@ import Control.Monad (void)
 import Data.Void
 import Data.Maybe
 import Control.Lens hiding (element)
-import qualified Data.Set as Set
 import Text.Megaparsec hiding (State)
 import Text.Megaparsec.Char
 import qualified Text.Megaparsec.Char.Lexer as L
@@ -42,7 +41,7 @@ type OutputA = String
 
 type OutputB = String
 
-$(makeLenses ''Blueprint)
+$(makeLensesFor [("_costs", "costs")] ''Blueprint)
 $(makeLenses ''State)
 
 ------------ PARSER ------------
@@ -113,17 +112,17 @@ minutesNeeded blueprint state buy =
    in if unattainable then Nothing else Just $ maximum $ map fromJust costPerResource
   where
     minutesNeededForMaterial :: Blueprint -> State -> Material -> Material -> Maybe Int
-    minutesNeededForMaterial blueprint state buy spend =
-      let cost = ((blueprint ^. costs) Map.! buy) Map.! spend
-          currentAmt = (state ^. resources) Map.! spend
-          robotCount = (state ^. robots) Map.! spend
+    minutesNeededForMaterial bp st buyMat spend =
+      let cost = ((bp ^. costs) Map.! buyMat) Map.! spend
+          currentAmt = (st ^. resources) Map.! spend
+          robotCount = (st ^. robots) Map.! spend
           missingAmt = cost - currentAmt
        in if missingAmt == 0
             then Just 0
             else
               if robotCount == 0
                 then Nothing
-                else Just $ ceiling (fromIntegral missingAmt / fromIntegral robotCount)
+                else Just $ ceiling (fromIntegral missingAmt / fromIntegral robotCount :: Double)
 
 tryToBuy :: Blueprint -> State -> Material -> Maybe State
 tryToBuy blueprint state buy =

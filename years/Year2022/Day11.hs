@@ -1,9 +1,9 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# OPTIONS_GHC -Wno-unused-top-binds #-}
 
 module Year2022.Day11 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Control.Applicative ((<|>))
 import Data.Functor (($>))
 import Data.Void (Void)
 import Text.Megaparsec
@@ -28,32 +28,32 @@ operationParser = do
   op <- (char '*' $> (*)) <|> (char '+' $> (+))
   _ <- string " "
   val <- (string "old" $> (-1)) <|> L.decimal
-  eol
+  _ <- eol
   return (\x -> let v = if val == -1 then x else val in op x v)
 
 testParser :: Parser (Int, Int, Int)
 testParser = do
-  string "  Test: divisible by "
+  _ <- string "  Test: divisible by "
   d <- L.decimal
-  eol
-  string "    If true: throw to monkey "
+  _ <- eol
+  _ <- string "    If true: throw to monkey "
   t <- L.decimal
-  eol
-  string "    If false: throw to monkey "
+  _ <- eol
+  _ <- string "    If false: throw to monkey "
   f <- L.decimal
-  eol
+  _ <- eol
   return (d, t, f)
 
 monkeyParser :: Parser Monkey
 monkeyParser = do
-  id <- monkeyIdParser
-  items <- startingItemsParser
+  mid <- monkeyIdParser
+  startingItems <- startingItemsParser
   op <- operationParser
   (d, t, f) <- testParser
   return
     Monkey
-      { monkeyId = id,
-        items = items,
+      { monkeyId = mid,
+        items = startingItems,
         operation = op,
         test = (\x -> if x `mod` d == 0 then t else f)
       }

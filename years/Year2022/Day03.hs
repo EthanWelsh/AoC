@@ -1,6 +1,5 @@
 module Year2022.Day03 (solve) where
 
-import Data.List (length, map, sum, zip)
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Parsers (Parser)

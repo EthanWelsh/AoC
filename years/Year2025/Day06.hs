@@ -1,7 +1,7 @@
 module Year2025.Day06 (solve) where
 
 import Data.Char (isSpace)
-import Data.List (transpose, unlines)
+import Data.List (transpose)
 import Data.Maybe (mapMaybe)
 import List (splitOn)
 

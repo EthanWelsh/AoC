@@ -48,11 +48,11 @@ lineParser = do
 
 parseInput :: Parser Input
 parseInput = do
-  dirs <- manyTill directionParser newline
+  ds <- manyTill directionParser newline
   void $ newline
   ls <- lineParser `sepEndBy` newline
   let m = HM.fromList ls
-  return (Input dirs m)
+  return (Input ds m)
 
 step :: Maze -> Direction -> Room -> Room
 step m L r = fst (m HM.! r)

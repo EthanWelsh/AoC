@@ -38,11 +38,8 @@ parseInput = do
 mostUsedEdge :: (Ord a) => Graph a -> a -> a -> (a, a)
 mostUsedEdge g src dst =
   let edgesInAllPaths = concatMap pairs $ allPaths (neighbors g) (== dst) src
-      m = foldl (\mm pair -> M.insertWith (+) pair 1 mm) M.empty edgesInAllPaths
+      m = foldl (\mm pair -> M.insertWith (+) pair (1 :: Integer) mm) M.empty edgesInAllPaths
    in fst $ maximumBy (compare `on` snd) (M.toList m)
-
-printGraph :: (Show a) => Graph a -> IO ()
-printGraph g = putStrLn $ unlines $ map (\(k, v) -> (show k) ++ ": " ++ (show v)) (M.toList (graphAsMap g))
 
 part1 :: Input -> IO ()
 part1 input = do
@@ -65,7 +62,7 @@ part1 input = do
   print $ product componentSizes
 
 part2 :: Input -> IO ()
-part2 input = do
+part2 _ = do
   putStr "Part 2: "
 
 -- print input

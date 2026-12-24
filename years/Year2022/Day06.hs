@@ -1,7 +1,7 @@
 module Year2022.Day06 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Data.List (take, drop, length, nub, find, findIndex)
+import Data.List (take, nub, find, findIndex)
 import Data.Maybe
 import Data.Void (Void)
 import Text.Megaparsec

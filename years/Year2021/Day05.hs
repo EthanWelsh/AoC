@@ -4,7 +4,6 @@
 module Year2021.Day05 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Data.List (foldl, filter, concatMap, zip, length)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Control.Monad (void)

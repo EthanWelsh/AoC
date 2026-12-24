@@ -3,8 +3,6 @@
 module Year2022.Day10 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Data.List (concatMap, scanl, zip)
-import Control.Applicative ((<|>))
 import Data.Functor (($>))
 import Data.Void (Void)
 import Text.Megaparsec

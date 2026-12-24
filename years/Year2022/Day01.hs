@@ -1,6 +1,5 @@
 module Year2022.Day01 (solve) where
 
-import Data.List (filter, map, maximum, sum)
 import qualified Data.List as List
 import Parsers (Parser)
 import Text.Megaparsec

@@ -1,22 +1,16 @@
 module Year2022.Day12 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Data.List
+import Data.List (find)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe
-import Data.Set (Set)
-import qualified Data.Set as Set
-import Data.Vector (Vector)
-import qualified Data.Vector as Vec
 import Matrix
 import Parsers (coordinateParser)
 import Data.Char (ord)
 import Search (bfs)
 import Data.Void
 import Text.Megaparsec
-import qualified Data.Text as T
-import qualified Data.Text.IO as TIO
 {- ORMOLU_ENABLE -}
 
 -- $setup
@@ -68,9 +62,7 @@ isEnd :: Map Point Int -> Point -> Bool
 isEnd m p = (fromJust $ Map.lookup p m) == 27
 
 findStart :: Map Point Int -> Point
-findStart m =
-  let Just (p, _) = find (\(_, v) -> v == 0) (Map.toList m)
-   in p
+findStart m = fst $ fromJust $ find (\(_, v) -> v == 0) (Map.toList m)
 
 ------------ PART B ------------
 partB :: Input -> OutputB
@@ -86,9 +78,7 @@ isStart :: Map Point Int -> Point -> Bool
 isStart m p = (fromJust $ Map.lookup p m) == 1
 
 findEnd :: Map Point Int -> Point
-findEnd m =
-  let Just (p, _) = find (\(_, v) -> v == 27) (Map.toList m)
-   in p
+findEnd m = fst $ fromJust $ find (\(_, v) -> v == 27) (Map.toList m)
 
 solve :: FilePath -> IO ()
 solve filePath = do

@@ -3,9 +3,8 @@
 module Year2022.Day09 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Data.List (replicate, nub, iterate)
+import Data.List (nub)
 import Control.Monad (void)
-import Control.Applicative ((<|>))
 import Matrix
 import Data.Void (Void)
 import Text.Megaparsec

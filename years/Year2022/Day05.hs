@@ -1,8 +1,7 @@
 module Year2022.Day05 (solve) where
 
-import Control.Applicative ((<|>))
 import Control.Monad (void)
-import Data.List (foldl', head, transpose)
+import Data.List (foldl', transpose)
 import Data.Maybe (catMaybes)
 import Data.Vector (Vector)
 import qualified Data.Vector as Vec
@@ -95,7 +94,7 @@ pushMultiple :: [Char] -> [Char] -> [Char]
 pushMultiple pushes stack = pushes ++ stack
 
 popMultiple :: Int -> [Char] -> ([Char], [Char])
-popMultiple count stack = (take count stack, drop count stack)
+popMultiple n stack = (take n stack, drop n stack)
 
 popThenPushB :: Int -> Int -> Int -> Vector Stack -> Vector Stack
 popThenPushB quantity fromIndex toIndex stacks =

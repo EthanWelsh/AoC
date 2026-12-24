@@ -11,7 +11,7 @@ import qualified Data.Text as T
 import qualified Data.Text.IO as TIO
 import Data.Void (Void)
 import Text.Megaparsec (Parsec, count, errorBundlePretty, many, optional, parse, sepBy1, some)
-import Text.Megaparsec.Char (char, eol, hspace)
+import Text.Megaparsec.Char (char, eol)
 import qualified Text.Megaparsec.Char.Lexer as L
 
 -- $setup

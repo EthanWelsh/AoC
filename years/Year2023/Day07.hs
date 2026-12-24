@@ -65,8 +65,8 @@ parseGame :: Parser Game
 parseGame = do
   cards <- many parseCard
   void $ char ' '
-  bid <- integer
-  return (Game (Hand cards) bid)
+  gameBid <- integer
+  return (Game (Hand cards) gameBid)
 
 parseInput :: Parser Input
 parseInput = many parseGame
@@ -122,7 +122,7 @@ calculateScore :: Input -> (Hand -> Hand -> Ordering) -> Int
 calculateScore input f =
   let games = sortBy (\(Game a _) (Game b _) -> f a b) input
       rankedGames = zip [1 ..] games :: [(Int, Game)]
-      valuePerGame = map (\(rank, Game _ bid) -> rank * bid) rankedGames :: [Int]
+      valuePerGame = map (\(rank, Game _ gameBid) -> rank * gameBid) rankedGames :: [Int]
    in sum valuePerGame
 
 comparePt1 :: Hand -> Hand -> Ordering

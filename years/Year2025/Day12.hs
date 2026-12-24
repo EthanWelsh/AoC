@@ -1,6 +1,5 @@
 module Year2025.Day12 (solve) where
 
-import GHC.Err (errorWithoutStackTrace)
 import Maze (Maze, findPoints, height, mazeFromDimensions, mazeFromList, width)
 import Parsers (Parser, integer)
 import Text.Megaparsec

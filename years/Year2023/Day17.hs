@@ -59,8 +59,8 @@ travel state newD =
    in State newP newD newRun
 
 neighbors :: Grid -> State -> [State]
-neighbors mz state@(State pt dir run) =
-  let mustTurn = (run + 1) > 3
+neighbors mz state@(State pt dir runLen) =
+  let mustTurn = (runLen + 1) > 3
       toPrune =
         concat
           [ [opposite dir], -- can't travel opposite direction
@@ -92,9 +92,9 @@ part1 input = do
   print cost
 
 neighborsPt2 :: Grid -> State -> [State]
-neighborsPt2 mz state@(State pt dir run) =
-  let canTurn = (run + 1) > 4
-      mustTurn = canTurn && (run + 1) > 10
+neighborsPt2 mz state@(State pt dir runLen) =
+  let canTurn = (runLen + 1) > 4
+      mustTurn = canTurn && (runLen + 1) > 10
       maybeOtherDirs = if not canTurn then allOtherDirs dir else []
       toPrune =
         concat

@@ -4,15 +4,7 @@
 module Year2022.Day15 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Data.List
-import Data.Map.Strict (Map)
-import qualified Data.Map.Strict as Map
 import Data.Maybe
-import Data.Set (Set)
-import qualified Data.Set as Set
-import Data.Vector (Vector)
-import qualified Data.Vector as Vec
-import qualified Util as U
 import Matrix hiding (cardinalPoints)
 import Data.Void
 import Data.Range
@@ -61,17 +53,9 @@ inputParser :: Parser Input
 inputParser = lineParser `sepEndBy` eol
 
 ------------ TYPES ------------
-type Points = HashSet.HashSet Point
-
 type Input = [(Point, Point)]
 
-type OutputA = Int
-
-type OutputB = Int
-
 ------------ PART A ------------
-
-convertToRowsAndCols (x, y) = (y, x)
 
 getRow :: Point -> Int
 getRow (r, _) = r
@@ -79,17 +63,11 @@ getRow (r, _) = r
 getCol :: Point -> Int
 getCol (_, c) = c
 
-getSignal :: (Point, Point) -> Point
-getSignal (s, _) = s
-
 getBeacon :: (Point, Point) -> Point
 getBeacon (_, b) = b
 
 manhattanDistance :: Point -> Point -> Int
 manhattanDistance (r1, c1) (r2, c2) = abs (r1 - r2) + abs (c1 - c2)
-
-coversRows :: Point -> Point -> Range Int
-coversRows (r1, _) (r2, _) = r1 +=+ r2
 
 rangeSize :: Range Int -> Int
 rangeSize (SpanRange (Bound a Inclusive) (Bound b Inclusive)) = abs (a - b) + 1
@@ -97,6 +75,7 @@ rangeSize (SpanRange (Bound a Exclusive) (Bound b Exclusive)) = abs (a - b) - 2
 rangeSize (SpanRange (Bound a Inclusive) (Bound b Exclusive)) = abs (a - b)
 rangeSize (SpanRange (Bound a Exclusive) (Bound b Inclusive)) = abs (a - b)
 rangeSize (SingletonRange _) = 1
+rangeSize _ = error "rangeSize: unbounded range"
 
 shrinkInBothDirectionsBy :: Range Int -> Int -> Maybe (Range Int)
 shrinkInBothDirectionsBy (SpanRange (Bound aval Inclusive) (Bound bval Inclusive)) x =
@@ -104,9 +83,6 @@ shrinkInBothDirectionsBy (SpanRange (Bound aval Inclusive) (Bound bval Inclusive
       newB = bval - x
    in if newA > newB then Nothing else Just (SpanRange (Bound newA Inclusive) (Bound newB Inclusive))
 shrinkInBothDirectionsBy _ _ = Nothing
-
-coversTargetRow :: Int -> (Point, Point) -> Bool
-coversTargetRow target (a, b) = inRange (coversRows a b) target
 
 projectOutwards :: Int -> (Point, Point) -> Maybe (Range Int)
 projectOutwards target (s@(r1, c1), b) =

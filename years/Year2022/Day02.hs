@@ -1,6 +1,5 @@
 module Year2022.Day02 (solve) where
 
-import Control.Applicative ((<|>))
 import Control.Monad (void)
 import Parsers (Parser)
 import Text.Megaparsec

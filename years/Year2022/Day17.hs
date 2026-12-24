@@ -3,20 +3,12 @@
 module Year2022.Day17 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Data.List
-import Data.Map.Strict (Map)
-import qualified Data.Map.Strict as Map
-import Data.Maybe
+import Data.List (intersperse)
 import Data.Set (Set)
 import qualified Data.Set as Set
-import Data.Vector (Vector)
-import qualified Data.Vector as Vec
-import Control.Applicative ((<|>))
-import Data.Functor (($>))
 import Data.Void
 import Text.Megaparsec
 import Text.Megaparsec.Char
-import qualified Text.Megaparsec.Char.Lexer as L
 import qualified Data.Text as T
 import qualified Data.Text.IO as TIO
 {- ORMOLU_ENABLE -}
@@ -43,10 +35,6 @@ type Input = [Direction]
 
 type Points = Set Point
 
-type OutputA = String
-
-type OutputB = String
-
 ------------ PART A ------------
 getRow :: Point -> Int
 getRow p = fst p
@@ -68,20 +56,11 @@ spawnShape points shape =
       bottomEdge = getHighestPoint points + 4
    in spawnShapeFromPoint (bottomEdge, leftEdge) shape
 
-getRectangle :: Int -> Int -> [[Point]]
-getRectangle width height = [[(r, c) | c <- [0 .. width]] | r <- [0 .. height]]
-
 rotatingShapes :: [Shape]
 rotatingShapes = cycle [HorizontalLine, Plus, Angle, VerticalLine, Block]
 
 rotatingDirections :: [Direction] -> [Direction]
 rotatingDirections directions = intersperse D (cycle directions)
-
-draw :: Int -> Int -> Points -> String
-draw width height rockPoints =
-  let emptyPoints = reverse $ getRectangle width height
-      lines = map (map (\p -> if p `elem` rockPoints then '#' else '.')) emptyPoints
-   in intercalate "\n" (map (\l -> "+" ++ l ++ "+") lines)
 
 collision :: Points -> Points -> Bool
 collision a b = not $ Set.null (Set.intersection a b)
@@ -113,17 +92,19 @@ cantMove points shape dir =
    in collidesWithOther || collidesWithFloor || collidesWithWall
 
 dropShape :: (Points, [Direction], [Shape]) -> (Points, [Direction], [Shape])
+dropShape (_, _, []) = error "dropShape: ran out of shapes"
 dropShape (points, dirs, shape : shapes) =
   let shapePoints = spawnShape points shape
       (newPoints, newDirs) = settleShape points shapePoints dirs
    in (newPoints, newDirs, shapes)
 
 settleShape :: Points -> Points -> [Direction] -> (Points, [Direction])
+settleShape _ _ [] = error "settleShape: ran out of directions"
 settleShape points shape (D : dirs)
   | cantMove points shape D = (Set.union points shape, dirs)
 settleShape points shape (dir : dirs)
   | canMove points shape dir = settleShape points (nudge dir shape) dirs
-  | cantMove points shape dir = settleShape points shape dirs
+  | otherwise = settleShape points shape dirs
 
 infiniteSimulation :: [Direction] -> [(Points, [Direction], [Shape])]
 infiniteSimulation dirs = iterate dropShape (Set.empty, dirs, rotatingShapes)

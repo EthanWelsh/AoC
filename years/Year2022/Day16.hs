@@ -3,18 +3,14 @@
 module Year2022.Day16 (solve) where
 
 {- ORMOLU_DISABLE -}
-import Data.List
+import Data.List (foldl', maximumBy)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe
 import Data.Set (Set)
 import qualified Data.Set as Set
-import Data.Vector (Vector)
-import qualified Data.Vector as Vec
 import Control.Monad (void)
-import Control.Applicative ((<|>))
 import Algorithm.Search
-import Data.Functor (($>))
 import Data.Function
 import Data.Void
 import Text.Megaparsec hiding (State)
@@ -77,10 +73,6 @@ data State = State
   }
   deriving (Eq, Show, Ord)
 
-type OutputA = Int
-
-type OutputB = Int
-
 ------------ PART A ------------
 
 startState :: State
@@ -132,11 +124,6 @@ visitDestination graph costs state destination =
                 openValves = newOpenValves
               }
 
-totalPressureAtEnd :: State -> Int
-totalPressureAtEnd state =
-  let timeRemaining = 30 - minute state
-   in totalPressure state + (timeRemaining * pressurePerMinute state)
-
 visitAll :: Graph -> Costs -> State -> State
 visitAll graph costs state =
   let origin = location state :: String
@@ -158,7 +145,7 @@ partA graph = do
 
 ------------ PART B ------------
 partB :: Input -> IO ()
-partB graph = print "hello"
+partB _ = print ("hello" :: String)
 
 ------------ SOLVE ------------
 solve :: FilePath -> IO ()
