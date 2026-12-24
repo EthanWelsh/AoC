@@ -32,27 +32,27 @@ module Maze
   )
 where
 
-import Control.Lens
+import qualified Data.Vector as V
 
 type Point = (Int, Int)
 
-newtype Maze a = Maze [[a]] deriving (Eq, Ord)
+newtype Maze a = Maze (V.Vector (V.Vector a)) deriving (Eq, Ord)
 
 data Direction = North | South | East | West deriving (Show, Eq, Ord)
 
 instance (Show a) => Show (Maze a) where
-  show (Maze m) = unlines $ map (concatMap show) m
+  show m = unlines $ map (concatMap show) (mazeToList m)
 
 -- | Construct a 'Maze' from a list-of-rows representation.
 mazeFromList :: [[a]] -> Maze a
-mazeFromList = Maze
+mazeFromList = Maze . V.fromList . map V.fromList
 
 -- | Convert a 'Maze' back into a list-of-rows representation.
 mazeToList :: Maze a -> [[a]]
-mazeToList (Maze m) = m
+mazeToList (Maze m) = map V.toList (V.toList m)
 
 mazeFromDimensions :: Int -> Int -> a -> Maze a
-mazeFromDimensions w h x = mazeFromList $ replicate h $ replicate w x
+mazeFromDimensions w h x = Maze $ V.replicate h (V.replicate w x)
 
 north :: Point -> Point
 north (r, c) = (r - 1, c)
@@ -86,29 +86,33 @@ movePoint p West = west p
 
 -- | Get the height (number of rows) of the maze.
 height :: Maze a -> Int
-height (Maze m) = length m
+height (Maze m) = V.length m
 
 -- | Get the width (number of columns) of the maze.
 width :: Maze a -> Int
-width (Maze m) = length $ head m
+width (Maze m) = V.length $ V.head m
 
 maybeGetPoint :: Maze a -> Point -> Maybe a
-maybeGetPoint (Maze m) p
-  | inBounds (Maze m) p = Just $ getPoint (Maze m) p
+maybeGetPoint m p
+  | inBounds m p = Just $ getPoint m p
   | otherwise = Nothing
 
 -- | Read the value at a given point (row, column).
 getPoint :: Maze a -> Point -> a
 getPoint (Maze m) (r, c)
-  | r < 0 || r >= length m = error $ "getPoint: row out of bounds " ++ show (r, c) ++ " height=" ++ show (length m)
-  | c < 0 || c >= length (m !! r) = error $ "getPoint: col out of bounds " ++ show (r, c) ++ " rowLen=" ++ show (length (m !! r)) ++ " headWidth=" ++ show (length (head m))
-  | otherwise = (m !! r) !! c
+  | r < 0 || r >= V.length m = error $ "getPoint: row out of bounds " ++ show (r, c) ++ " height=" ++ show (V.length m)
+  | c < 0 || c >= V.length row = error $ "getPoint: col out of bounds " ++ show (r, c) ++ " rowLen=" ++ show (V.length row) ++ " headWidth=" ++ show (V.length (V.head m))
+  | otherwise = row V.! c
+  where
+    row = m V.! r
 
-replacePoint :: [[a]] -> Point -> a -> [[a]]
-replacePoint g (r, c) v =
-  let oldRow = g !! r
-      newRow = (element c .~ v) oldRow
-   in (element r .~ newRow) g
+replacePoint :: V.Vector (V.Vector a) -> Point -> a -> V.Vector (V.Vector a)
+replacePoint g (r, c) v
+  | r < 0 || r >= V.length g = g
+  | c < 0 || c >= V.length oldRow = g
+  | otherwise = g V.// [(r, oldRow V.// [(c, v)])]
+  where
+    oldRow = g V.! r
 
 -- | Set the value at a single point in the maze, returning a new maze.
 setPoint :: Maze a -> Point -> a -> Maze a
@@ -136,8 +140,8 @@ findPoints m f = filter (testPoint m f) (allPoints m)
 
 -- | Check whether a point is within the bounds of the maze.
 inBounds :: Maze a -> Point -> Bool
-inBounds m@(Maze rows) (r, c) =
-  r >= 0 && r < length rows && c >= 0 && c < length (rows !! r)
+inBounds (Maze rows) (r, c) =
+  r >= 0 && r < V.length rows && c >= 0 && c < V.length (rows V.! r)
 
 -- | List the 4 orthogonal neighbors of a point (that are in-bounds).
 neighbors4 :: Maze a -> Point -> [Point]
@@ -153,7 +157,7 @@ neighbors8 m p = filter (inBounds m) $ map ($ p) dirs
 
 -- | List every point in the maze in row-major order.
 allPoints :: Maze a -> [Point]
-allPoints (Maze rows) = concatMap (\r -> map (\c -> (r, c)) [0 .. (length (rows !! r) - 1)]) [0 .. length rows - 1]
+allPoints (Maze rows) = [(r, c) | r <- [0 .. V.length rows - 1], c <- [0 .. V.length (rows V.! r) - 1]]
 
 -- | Filter all points by a predicate on points.
 allPointsSatisfying :: Maze a -> (Point -> Bool) -> [Point]
