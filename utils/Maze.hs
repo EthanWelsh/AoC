@@ -15,6 +15,7 @@ module Maze
     mazeFromList,
     mazeToList,
     mazeFromDimensions,
+    parseMaze,
     height,
     width,
     getPoint,
@@ -33,6 +34,9 @@ module Maze
 where
 
 import qualified Data.Vector as V
+import Parsers (Parser)
+import Text.Megaparsec (sepEndBy1, some)
+import Text.Megaparsec.Char (eol)
 
 type Point = (Int, Int)
 
@@ -53,6 +57,12 @@ mazeToList (Maze m) = map V.toList (V.toList m)
 
 mazeFromDimensions :: Int -> Int -> a -> Maze a
 mazeFromDimensions w h x = Maze $ V.replicate h (V.replicate w x)
+
+-- | Parse a 'Maze' of one or more non-empty rows using the given cell parser.
+--   The cell parser must not consume line endings. Consumes the trailing newline
+--   of the last row if present, stopping before a blank line or EOF.
+parseMaze :: Parser a -> Parser (Maze a)
+parseMaze parseCell = mazeFromList <$> some parseCell `sepEndBy1` eol
 
 north :: Point -> Point
 north (r, c) = (r - 1, c)
