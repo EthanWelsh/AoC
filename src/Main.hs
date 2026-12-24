@@ -117,6 +117,34 @@ import qualified Year2025.Day09
 import qualified Year2025.Day10
 import qualified Year2025.Day11
 import qualified Year2025.Day12
+import qualified Year2026.Day01
+import qualified Year2026.Day02
+import qualified Year2026.Day03
+import qualified Year2026.Day04
+import qualified Year2026.Day05
+import qualified Year2026.Day06
+import qualified Year2026.Day07
+import qualified Year2026.Day08
+import qualified Year2026.Day09
+import qualified Year2026.Day10
+import qualified Year2026.Day11
+import qualified Year2026.Day12
+
+solvers2026 :: [FilePath -> IO ()]
+solvers2026 =
+  [ Year2026.Day01.solve,
+    Year2026.Day02.solve,
+    Year2026.Day03.solve,
+    Year2026.Day04.solve,
+    Year2026.Day05.solve,
+    Year2026.Day06.solve,
+    Year2026.Day07.solve,
+    Year2026.Day08.solve,
+    Year2026.Day09.solve,
+    Year2026.Day10.solve,
+    Year2026.Day11.solve,
+    Year2026.Day12.solve
+  ]
 
 solvers2025 :: [FilePath -> IO ()]
 solvers2025 =
@@ -282,7 +310,8 @@ solvers2021 =
 solvers :: Map String [FilePath -> IO ()]
 solvers =
   Map.fromList
-    [ ("2025", solvers2025),
+    [ ("2026", solvers2026),
+      ("2025", solvers2025),
       ("2024", solvers2024),
       ("2023", solvers2023),
       ("2022", solvers2022),

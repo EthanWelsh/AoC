@@ -35,6 +35,18 @@ executable aoc
                      , Year2025.Day10
                      , Year2025.Day11
                      , Year2025.Day12
+                     , Year2026.Day01
+                     , Year2026.Day02
+                     , Year2026.Day03
+                     , Year2026.Day04
+                     , Year2026.Day05
+                     , Year2026.Day06
+                     , Year2026.Day07
+                     , Year2026.Day08
+                     , Year2026.Day09
+                     , Year2026.Day10
+                     , Year2026.Day11
+                     , Year2026.Day12
                      , Year2023.Day01
                      , Year2023.Day02
                      , Year2023.Day03
