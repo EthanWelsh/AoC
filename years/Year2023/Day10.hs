@@ -5,8 +5,9 @@ import qualified Data.List as List
 import Data.Maybe (fromJust, isJust)
 import Maze
 import Parsers (Parser)
+import Pipes
 import Text.Megaparsec
-import Text.Megaparsec.Char (char, newline)
+import Text.Megaparsec.Char (newline)
 
 -- $setup
 -- >>> import Text.Megaparsec (parse)
@@ -20,34 +21,9 @@ import Text.Megaparsec.Char (char, newline)
 -- >>> partA parsedExample1_2
 -- 8
 
-data Tile = Start | Vertical | Horizontal | Ground | NE | NW | SW | SE deriving (Eq)
-
 type Board = Maze Tile
 
 type Input = Board
-
-instance Show Tile where
-  show Start = "S"
-  show Vertical = "|"
-  show Horizontal = "-"
-  show Ground = "."
-  show NE = "L"
-  show NW = "J"
-  show SW = "7"
-  show SE = "F"
-
-parseTile :: Parser Tile
-parseTile =
-  choice
-    [ Start <$ char 'S',
-      Vertical <$ char '|',
-      Horizontal <$ char '-',
-      Ground <$ char '.',
-      NE <$ char 'L',
-      NW <$ char 'J',
-      SW <$ char '7',
-      SE <$ char 'F'
-    ]
 
 parseLine :: Parser [Tile]
 parseLine = many parseTile
@@ -56,32 +32,6 @@ parseInput :: Parser Input
 parseInput = do
   ls <- parseLine `sepEndBy` newline
   return $ mazeFromList ls
-
-goesToDirs :: Tile -> [Direction]
-goesToDirs Vertical = [North, South]
-goesToDirs Horizontal = [East, West]
-goesToDirs NE = [North, East]
-goesToDirs NW = [North, West]
-goesToDirs SW = [South, West]
-goesToDirs SE = [South, East]
-goesToDirs t = error $ "dirsAllowed: Unsupported tile=" ++ show t
-
-acceptsFromDirs :: Tile -> [Direction]
-acceptsFromDirs Vertical = [North, South]
-acceptsFromDirs Horizontal = [East, West]
-acceptsFromDirs NE = [South, West]
-acceptsFromDirs NW = [South, East]
-acceptsFromDirs SW = [North, East]
-acceptsFromDirs SE = [North, West]
-acceptsFromDirs Ground = []
-acceptsFromDirs t = error $ "acceptsFrom: Unsupported tile=" ++ show t
-
-isAllowed :: Board -> Point -> Direction -> Bool
-isAllowed b p d = inBounds b newPoint && d `elem` goesToDirs oldTile && d `elem` (acceptsFromDirs newTile)
-  where
-    oldTile = getPoint b p
-    newPoint = movePoint p d
-    newTile = getPoint b newPoint
 
 identifyStartTile :: Board -> Point -> Tile
 identifyStartTile b p
@@ -97,11 +47,6 @@ identifyStartTile b p
     doesAllow = all (\d -> inBounds b (movePoint p d) && d `elem` acceptsFromDirs (getPoint b (movePoint p d)))
     otherDirs dirs = [North, South, East, West] List.\\ dirs
     doesNotAllowOther dirs = not $ doesAllow (otherDirs dirs)
-
-step :: Board -> Point -> [Point]
-step b p =
-  let allowedDirs = filter (isAllowed b p) [North, East, South, West]
-   in map (movePoint p) allowedDirs
 
 longPaths :: Board -> [Point] -> Point -> [[Point]]
 longPaths board visited point =
