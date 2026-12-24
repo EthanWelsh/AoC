@@ -2,6 +2,8 @@
 
 module Graph
   ( Graph,
+    buildGraph,
+    buildGraphBidi,
     edges,
     graphFromList,
     graphFromNodes,
@@ -25,7 +27,7 @@ module Graph
 where
 
 import Data.List ((\\))
-import Data.List.Extra (groupSort)
+import Data.List.Extra (groupSort, nubOrd)
 import Data.Map as M
   (
     Map,
@@ -78,6 +80,17 @@ flatten (a, bs) = map (a,) bs
 
 unflatten :: (Ord a) => [(a, b)] -> [(a, [b])]
 unflatten = groupSort
+
+-- | Build a 'Graph' from its nodes and a function giving each node's neighbors.
+buildGraph :: (Ord a) => [a] -> (a -> [a]) -> Graph a
+buildGraph ns nhbrs = addEdges (graphFromNodes ns) (concatMap (\n -> flatten (n, nhbrs n)) ns)
+
+-- | Like 'buildGraph', but every edge goes both ways. An edge reported from
+--   both of its ends is only added once.
+buildGraphBidi :: (Ord a) => [a] -> (a -> [a]) -> Graph a
+buildGraphBidi ns nhbrs = addBidirectionalEdges (graphFromNodes ns) es
+  where
+    es = nubOrd [(min n n', max n n') | n <- ns, n' <- nhbrs n]
 
 -- | Build a 'Graph' from a list of nodes. Nodes will have no edges.
 graphFromNodes :: (Ord a) => [a] -> Graph a
