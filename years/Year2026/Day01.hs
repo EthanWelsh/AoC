@@ -1,7 +1,12 @@
+{- HLINT ignore "Use Down" -}
 module Year2026.Day01 (solve) where
 
+import Data.List (nub, sortBy)
 import Parsers (Parser)
-import Text.Megaparsec (parse, errorBundlePretty)
+import Text.Megaparsec (eof, errorBundlePretty, parse, sepEndBy1)
+import Text.Megaparsec.Char (eol)
+import qualified Text.Megaparsec.Char.Lexer as L
+import Data.Ord (comparing)
 
 -- $setup
 -- >>> import Text.Megaparsec (parse)
@@ -9,26 +14,24 @@ import Text.Megaparsec (parse, errorBundlePretty)
 -- >>> let example = unsafePerformIO $ readFile "years/Year2026/input/sample/Day01.txt"
 -- >>> let Right parsedExample = parse parseInput "" example
 
-type Input = String
+type Input = [Int]
 
 parseInput :: Parser Input
-parseInput = error "TODO"
+parseInput = L.decimal `sepEndBy1` eol <* eof
 
--- |
--- >>> part1 parsedExample
--- Part 1: 0
+countOccurences :: Eq a => [a] -> [(a, Int)]
+countOccurences xs = [(x, length $ filter (== x) xs) | x <- nub xs]
+
+-- 186276
 part1 :: Input -> IO ()
 part1 input = do
   putStr "Part 1: "
-  print input
+  print $ product $ map fst $ take 3 $ sortBy (flip (comparing snd)) (countOccurences input)
 
--- |
--- >>> part2 parsedExample
--- Part 2: 0
 part2 :: Input -> IO ()
 part2 input = do
   putStr "Part 2: "
-  print input
+  print $ product $ map fst $ take 3 $ sortBy (comparing snd) (countOccurences input)
 
 solve :: FilePath -> IO ()
 solve filePath = do
